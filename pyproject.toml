@@ -27,7 +27,8 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-extend-exclude = ["routing/migrations"]
+# Agent skill code (.agents, .claude) is third-party tooling, not part of the app.
+extend-exclude = ["routing/migrations", ".agents", ".claude"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "DJ", "RUF", "D"]
@@ -50,7 +51,7 @@ plugins = ["mypy_django_plugin.main"]
 strict_optional = true
 warn_unused_ignores = true
 ignore_missing_imports = true
-exclude = ["routing/migrations/"]
+exclude = ['routing/migrations/', '^\.agents/', '^\.claude/']
 
 [tool.django-stubs]
 django_settings_module = "config.settings"
