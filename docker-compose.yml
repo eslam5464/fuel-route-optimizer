@@ -1,0 +1,12 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0"
+      # File cache: shared by all gunicorn workers, unlike the default per-process memory cache.
+      CACHE_URL: "filecache:///tmp/route-cache"

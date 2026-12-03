@@ -1,0 +1,61 @@
+[project]
+name = "fuel-route-optimizer"
+version = "0.1.0"
+description = "Django API that plans the cheapest fuel stops along a US driving route"
+requires-python = ">=3.14"
+dependencies = [
+    "django==6.1.4",
+    "django-environ>=0.14.0",
+    "djangorestframework==3.18.3",
+    "gunicorn>=27.0.1",
+    "numpy>=2.5.5",
+    "requests>=2.34.2",
+    "scipy>=1.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=6.1.2",
+    "djangorestframework-stubs>=3.18.2",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
+    "types-requests>=2.33.0.20261030",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["routing/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "DJ", "RUF", "D"]
+# RUF012 flags Django Meta lists; SIM905 flags the readable "AL AK ...".split() idiom.
+# D105/D106: __str__ and Django Meta classes need no docstring.
+# D107: __init__ arguments are documented in the class docstring (Google style).
+ignore = ["RUF012", "SIM905", "D105", "D106", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Test names describe the behavior; their docstrings hold worked examples, not API docs.
+"tests/**" = ["D"]
+"**/__init__.py" = ["D104"]
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main"]
+strict_optional = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+exclude = ["routing/migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+addopts = "-q"
