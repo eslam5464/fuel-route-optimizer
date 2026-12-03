@@ -3,6 +3,7 @@
 import time
 from typing import Any
 
+from django.views.generic import TemplateView
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -86,3 +87,9 @@ class RouteView(APIView):
         # Include serialization in the reported total: it is part of the response time.
         body["meta"]["timings_ms"]["total"] = round((time.perf_counter() - started) * 1000, 2)
         return Response(TripResponseSerializer(body).data)
+
+
+class MapView(TemplateView):
+    """Leaflet page that calls the API from the browser and draws route and stops."""
+
+    template_name = "routing/map.html"

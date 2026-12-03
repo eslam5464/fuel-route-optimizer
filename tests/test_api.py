@@ -112,3 +112,15 @@ def test_provider_failure_is_502(provider: FakeProvider) -> None:
     response = APIClient().get(URL, {"start": "West, TX", "finish": "East, OK"})
     assert response.status_code == 502
     assert response.json()["error"] == "routing_failed"
+
+
+def test_map_page_renders() -> None:
+    response = APIClient().get("/map/")
+    assert response.status_code == 200
+    assert b"leaflet" in response.content
+
+
+def test_home_redirects_to_map() -> None:
+    response = APIClient().get("/")
+    assert response.status_code == 302
+    assert response["Location"] == "/map/"
