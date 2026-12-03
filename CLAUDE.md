@@ -51,6 +51,8 @@ uv run mypy .
 
 - Thin views. Business logic lives in `routing/services/`. The optimizer is a pure function with no
   Django imports so it can be unit tested in isolation.
+- Every module, class and function (private helpers too) has a Google-style docstring:
+  summary line, then `Args:`, `Returns:`, `Raises:` or `Attributes:` as needed. Ruff enforces it.
 - Settings and keys come from environment variables (`.env`, see `.env.example`). Never commit a real key.
 - Never geocode stations during a request. Station coordinates come from the offline load command.
 - External calls per request: 1 typical, 3 maximum. The response reports the count.

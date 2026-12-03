@@ -1,10 +1,6 @@
-"""
-ASGI config for config project.
+"""ASGI entry point, for async servers such as uvicorn or daphne.
 
-It exposes the ASGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/6.1/howto/deployment/asgi/
+The project is served with gunicorn (WSGI); this file is kept for completeness.
 """
 
 import os
