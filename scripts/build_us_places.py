@@ -14,11 +14,32 @@ repository carries a 3.7 MB file instead of the raw 7.3 MB text files.
 import csv
 import sys
 from pathlib import Path
+from typing import TypedDict
 
 OUTPUT = Path(__file__).resolve().parent.parent / "data" / "us_places.csv"
 
 
-def read_gazetteer(path: str, kind: str) -> list[dict[str, str]]:
+class PlaceRow(TypedDict):
+    """One row of data/us_places.csv. Values stay text, as read from the Census file.
+
+    Attributes:
+        state: Two-letter state code.
+        name: Census name, e.g. "Breezewood CDP".
+        kind: "place" or "cousub".
+        lat: Latitude of the internal point, in degrees.
+        lon: Longitude of the internal point, in degrees.
+        land_sqmi: Land area in square miles.
+    """
+
+    state: str
+    name: str
+    kind: str
+    lat: str
+    lon: str
+    land_sqmi: str
+
+
+def read_gazetteer(path: str, kind: str) -> list[PlaceRow]:
     """Read one pipe-delimited Census Gazetteer file.
 
     Args:
@@ -26,21 +47,21 @@ def read_gazetteer(path: str, kind: str) -> list[dict[str, str]]:
         kind: Label stored with every row: "place" or "cousub".
 
     Returns:
-        One dict per row with the keys state, name, kind, lat, lon and land_sqmi.
+        One PlaceRow per Gazetteer row.
     """
-    rows = []
+    rows: list[PlaceRow] = []
     with open(path, encoding="utf-8") as handle:
         for raw in csv.DictReader(handle, delimiter="|"):
             row = {key.strip(): value.strip() for key, value in raw.items()}
             rows.append(
-                {
-                    "state": row["USPS"],
-                    "name": row["NAME"],
-                    "kind": kind,
-                    "lat": row["INTPTLAT"],
-                    "lon": row["INTPTLONG"],
-                    "land_sqmi": row["ALAND_SQMI"],
-                }
+                PlaceRow(
+                    state=row["USPS"],
+                    name=row["NAME"],
+                    kind=kind,
+                    lat=row["INTPTLAT"],
+                    lon=row["INTPTLONG"],
+                    land_sqmi=row["ALAND_SQMI"],
+                )
             )
     return rows
 
@@ -54,7 +75,7 @@ def main(place_path: str, cousub_path: str) -> None:
     """
     rows = read_gazetteer(place_path, "place") + read_gazetteer(cousub_path, "cousub")
     with open(OUTPUT, "w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(handle, fieldnames=list(PlaceRow.__annotations__))
         writer.writeheader()
         writer.writerows(rows)
     print(f"Wrote {len(rows)} rows to {OUTPUT}")
