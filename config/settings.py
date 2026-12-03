@@ -73,7 +73,8 @@ REST_FRAMEWORK = {
 # With ORS_API_KEY set we use OpenRouteService; without it we fall back to the
 # public OSRM server so the project runs with no key at all.
 ORS_API_KEY = env.str("ORS_API_KEY", default="")
-ORS_BASE_URL = env.str("ORS_BASE_URL", default="https://api.openrouteservice.org")
+# HeiGIT host. The old api.openrouteservice.org host returns 410 Gone since November 2026.
+ORS_BASE_URL = env.str("ORS_BASE_URL", default="https://api.heigit.org")
 # driving-hgv = heavy goods vehicle (truck) routing; driving-car also works.
 ORS_PROFILE = env.str("ORS_PROFILE", default="driving-hgv")
 OSRM_BASE_URL = env.str("OSRM_BASE_URL", default="https://router.project-osrm.org")

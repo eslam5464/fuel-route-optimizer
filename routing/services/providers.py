@@ -183,7 +183,8 @@ class OpenRouteServiceProvider(_HttpProvider):
 
     Args:
         api_key: ORS API key, sent in the Authorization header.
-        base_url: ORS root URL.
+        base_url: HeiGIT API root URL; directions live under /openrouteservice and
+            the Pelias geocoder under /pelias.
         timeout: Seconds to wait for a response.
         profile: Routing profile, e.g. "driving-hgv" (truck) or "driving-car".
     """
@@ -216,7 +217,8 @@ class OpenRouteServiceProvider(_HttpProvider):
             # (the default 350 m fails for centroids in parks or rivers).
             "radiuses": [-1, -1],
         }
-        data = self._request("POST", f"/v2/directions/{self.profile}/json", json=body)
+        path = f"/openrouteservice/v2/directions/{self.profile}/json"
+        data = self._request("POST", path, json=body)
         try:
             best = data["routes"][0]
             lat, lon = decode_polyline(best["geometry"])
@@ -238,7 +240,7 @@ class OpenRouteServiceProvider(_HttpProvider):
             RoutingError: If the request fails or the response is malformed.
         """
         params = {"text": text, "boundary.country": "US", "size": 1}
-        data = self._request("GET", "/geocode/search", params=params)
+        data = self._request("GET", "/pelias/v1/search", params=params)
         features = (data.get("features") or []) if isinstance(data, dict) else []
         if not features:
             return None

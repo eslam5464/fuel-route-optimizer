@@ -56,7 +56,10 @@ def test_ors_route_sends_truck_request_and_parses_miles() -> None:
     assert route.lat.tolist() == [38.5, 40.7, 43.252]
     method, url = provider.session.request.call_args.args  # type: ignore[attr-defined]
     body = provider.session.request.call_args.kwargs["json"]  # type: ignore[attr-defined]
-    assert (method, url) == ("POST", "https://ors.test/v2/directions/driving-hgv/json")
+    assert (method, url) == (
+        "POST",
+        "https://ors.test/openrouteservice/v2/directions/driving-hgv/json",
+    )
     assert body["coordinates"] == [[-120.2, 38.5], [-126.453, 43.252]]  # [lon, lat]
     assert (body["units"], body["radiuses"]) == ("mi", [-1, -1])
     assert provider.session.headers["Authorization"] == "test-key"
@@ -95,6 +98,8 @@ def test_network_error_is_routing_error() -> None:
 def test_ors_geocode_returns_first_feature_or_none() -> None:
     found = ors({"features": [{"geometry": {"coordinates": [-73.98, 40.75]}}]})
     assert found.geocode("350 5th Ave, New York") == LatLon(40.75, -73.98)
+    _, url = found.session.request.call_args.args  # type: ignore[attr-defined]
+    assert url == "https://ors.test/pelias/v1/search"
     assert ors({"features": []}).geocode("nowhere") is None
 
 
