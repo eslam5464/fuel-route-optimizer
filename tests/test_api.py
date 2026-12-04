@@ -120,6 +120,13 @@ def test_map_page_renders() -> None:
     assert b"leaflet" in response.content
 
 
+def test_map_tiles_send_referer_to_openstreetmap() -> None:
+    # Django sends Referrer-Policy: same-origin, so cross-origin tile requests would carry no
+    # Referer, and OSM's tile policy then serves an "Access blocked" image instead of the map.
+    response = APIClient().get("/map/")
+    assert b'referrerPolicy: "strict-origin-when-cross-origin"' in response.content
+
+
 def test_home_redirects_to_map() -> None:
     response = APIClient().get("/")
     assert response.status_code == 302

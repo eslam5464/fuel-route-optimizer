@@ -50,9 +50,13 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
   // Map tiles load from OpenStreetMap in the browser; they are not routing API calls.
+  // OSM's tile policy blocks requests with no Referer, and Django's default
+  // Referrer-Policy (same-origin) sends none cross-origin, so the tile layer sends
+  // the page origin only (never the path or query with the user's locations).
   const map = L.map("map").setView([39.5, -98.35], 4);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
+    referrerPolicy: "strict-origin-when-cross-origin",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
   const layer = L.layerGroup().addTo(map);
