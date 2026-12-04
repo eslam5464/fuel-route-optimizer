@@ -37,6 +37,9 @@ class Place(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["state", "key"], name="uniq_place_state_key")
         ]
+        # Autocomplete searches by key prefix in every state; the unique index above
+        # starts with state, so it cannot serve that search.
+        indexes = [models.Index(fields=["key"], name="place_key_idx")]
 
     def __str__(self) -> str:
         return f"{self.name}, {self.state}"

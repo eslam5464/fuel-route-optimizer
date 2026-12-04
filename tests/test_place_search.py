@@ -3,7 +3,7 @@ import pytest
 from routing.models import Place
 from routing.services.geocoding import _lookup_city_state
 from routing.services.place_names import alias_keys, place_key
-from routing.services.place_search import search_places
+from routing.services.place_search import places_with_prefix, search_places
 
 PLACES = [
     # state, census name, kind, land area
@@ -97,3 +97,16 @@ def test_every_name_resolves_back_to_its_place(places: None) -> None:
             place = _lookup_city_state(suggestion.display_name)
             assert place is not None, suggestion.display_name
             assert (place.lat, place.lon) == (suggestion.lat, suggestion.lon)
+
+
+@pytest.mark.django_db
+def test_prefix_range_matches_like_startswith(places: None) -> None:
+    for prefix in ["chi", "sa", "nashville", "pecos", "zz"]:
+        expected = set(Place.objects.filter(key__startswith=prefix).values_list("id", flat=True))
+        assert set(places_with_prefix(prefix).values_list("id", flat=True)) == expected
+
+
+@pytest.mark.django_db
+def test_prefix_lookup_uses_an_index() -> None:
+    plan = places_with_prefix("chi").explain()
+    assert "USING INDEX" in plan or "USING COVERING INDEX" in plan, plan

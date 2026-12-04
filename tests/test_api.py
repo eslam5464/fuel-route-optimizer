@@ -154,6 +154,12 @@ def test_place_autocomplete_returns_local_suggestions() -> None:
 
 
 @pytest.mark.django_db
+def test_place_autocomplete_is_cacheable_by_the_browser() -> None:
+    response = APIClient().get("/api/v1/places/", {"q": "chi"})
+    assert "max-age=3600" in response["Cache-Control"]
+
+
+@pytest.mark.django_db
 def test_place_autocomplete_requires_q() -> None:
     response = APIClient().get("/api/v1/places/")
     assert response.status_code == 400

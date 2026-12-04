@@ -3,6 +3,8 @@
 import time
 from typing import Any
 
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_control
 from django.views.generic import TemplateView
 from rest_framework import status
 from rest_framework.request import Request
@@ -95,6 +97,9 @@ class RouteView(APIView):
         return Response(TripResponseSerializer(body).data)
 
 
+# Places change only when load_places runs, so the browser may reuse an answer for
+# an hour: retyping the same prefix then costs no request.
+@method_decorator(cache_control(public=True, max_age=3600), name="get")
 class PlaceSearchView(APIView):
     """Suggest US places for autocomplete, from the local Census table (no external call).
 

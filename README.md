@@ -91,7 +91,7 @@ Errors return `{"error": "<code>", "detail": "<message>"}`:
 | 422 | `no_station_in_range` | A stretch of the route is longer than the tank range with no station in the corridor |
 | 502 | `routing_failed` | The routing provider failed or found no route |
 
-**Place autocomplete:** `GET /api/v1/places/?q=chi` suggests up to 8 US places whose name starts with `q`, from the local Census table: **0 external calls**, about 9 ms. Add `, ST` or a state name to filter (`springfield, il`). Incorporated cities rank first, then CDPs, then county subdivisions, larger places first; the Census data has no population, so land area stands in for it. Each `display_name` is a `City, ST` that the route API resolves locally, so a picked suggestion costs no geocoding call either.
+**Place autocomplete:** `GET /api/v1/places/?q=chi` suggests up to 8 US places whose name starts with `q`, from the local Census table: **0 external calls**, about 2 ms (an index on the place key; browsers cache answers for an hour). Add `, ST` or a state name to filter (`springfield, il`). Incorporated cities rank first, then CDPs, then county subdivisions, larger places first; the Census data has no population, so land area stands in for it. Each `display_name` is a `City, ST` that the route API resolves locally, so a picked suggestion costs no geocoding call either.
 
 ```json
 {"results": [{"display_name": "Chicago, IL", "lat": 41.837045, "lon": -87.684939},

@@ -7,7 +7,7 @@ picked suggestion also costs no geocoding call.
 
 from dataclasses import dataclass
 
-from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models import Case, IntegerField, Q, QuerySet, Value, When
 
 from routing.models import Place
 from routing.services.geocoding import state_code
@@ -60,7 +60,7 @@ def search_places(query: str, limit: int = 8) -> list[PlaceSuggestion]:
     prefix = place_key(city)
     if len(prefix) < MIN_KEY_LENGTH:
         return []
-    places = Place.objects.filter(key__startswith=prefix)
+    places = places_with_prefix(prefix)
     if state.strip():
         code = state_code(state)
         if code is None:
@@ -80,6 +80,23 @@ def search_places(query: str, limit: int = 8) -> list[PlaceSuggestion]:
     )
     ranked = places.order_by(exact_first, group, "-land_sqmi", "name")[:limit]
     return [PlaceSuggestion(_city_state(place), place.lat, place.lon) for place in ranked]
+
+
+def places_with_prefix(prefix: str) -> QuerySet[Place]:
+    """Select the places whose key starts with `prefix`, using the key index.
+
+    `key__startswith` becomes `LIKE 'chi%'`, which SQLite runs as a full scan of the
+    table (LIKE ignores case, so it cannot use a case-sensitive index). Keys hold only
+    the characters a-z and 0-9, so every key starting with "chi" sorts between "chi"
+    and "chi{" ("{" comes right after "z"), and that range uses the index.
+
+    Args:
+        prefix: A normalized key prefix from `place_key`.
+
+    Returns:
+        The matching places, unordered.
+    """
+    return Place.objects.filter(key__gte=prefix, key__lt=prefix + "{")
 
 
 def _city_state(place: Place) -> str:
