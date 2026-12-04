@@ -105,7 +105,15 @@ class Command(BaseCommand):
         """
         best, rows_read = best_places(options["file"])
         places = [
-            Place(state=state, key=key, name=c.name, kind=c.kind, lat=c.lat, lon=c.lon)
+            Place(
+                state=state,
+                key=key,
+                name=c.name,
+                kind=c.kind,
+                lat=c.lat,
+                lon=c.lon,
+                land_sqmi=c.land_sqmi,
+            )
             for (state, key), c in best.items()
         ]
         with transaction.atomic():

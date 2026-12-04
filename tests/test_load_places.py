@@ -35,6 +35,13 @@ def test_larger_area_wins_between_same_kind(tmp_path: Path) -> None:
 
 
 @pytest.mark.django_db
+def test_land_area_is_stored(tmp_path: Path) -> None:
+    path = write_csv(tmp_path, "TX,Pecos city,place,31.4,-103.5,7.25\n")
+    call_command("load_places", file=path)
+    assert Place.objects.get(state="TX", key="pecos").land_sqmi == 7.25
+
+
+@pytest.mark.django_db
 def test_consolidated_city_gets_alias_key(tmp_path: Path) -> None:
     path = write_csv(
         tmp_path,

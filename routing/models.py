@@ -17,6 +17,7 @@ class Place(models.Model):
         kind: Where the row came from: place, county subdivision, or alias.
         lat: Latitude of the Census internal point, in degrees.
         lon: Longitude of the Census internal point, in degrees.
+        land_sqmi: Land area in square miles, used to rank autocomplete suggestions.
     """
 
     class Kind(models.TextChoices):
@@ -30,6 +31,7 @@ class Place(models.Model):
     kind = models.CharField(max_length=10, choices=Kind.choices)
     lat = models.FloatField()
     lon = models.FloatField()
+    land_sqmi = models.FloatField(default=0)
 
     class Meta:
         constraints = [
