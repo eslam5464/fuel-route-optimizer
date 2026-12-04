@@ -37,8 +37,9 @@
   <aside>
     <h1>Fuel route planner</h1>
     <form id="form">
-      <div><label for="start">Start</label><input id="start" name="start" value="New York, NY" required></div>
-      <div><label for="finish">Finish</label><input id="finish" name="finish" value="Los Angeles, CA" required></div>
+      <div><label for="start">Start</label><input id="start" name="start" value="New York, NY" list="place-options" autocomplete="off" required></div>
+      <div><label for="finish">Finish</label><input id="finish" name="finish" value="Los Angeles, CA" list="place-options" autocomplete="off" required></div>
+      <datalist id="place-options"></datalist>
       <button id="go" type="submit">Plan route</button>
     </form>
     <div id="result"></div>
@@ -125,7 +126,28 @@
     }
   }
 
+  // Autocomplete from the local Census places: no external call per keystroke.
+  const options = document.getElementById("place-options");
+  let suggestTimer, suggestRequest;
+  function suggest(text) {
+    clearTimeout(suggestTimer);
+    suggestRequest?.abort();
+    if (text.trim().length < 2) { options.replaceChildren(); return; }
+    suggestTimer = setTimeout(async () => {
+      suggestRequest = new AbortController();
+      try {
+        const response = await fetch("{% url 'places' %}?" + new URLSearchParams({ q: text }), { signal: suggestRequest.signal });
+        if (!response.ok) return;
+        const data = await response.json();
+        options.replaceChildren(...data.results.map((p) => { const o = document.createElement("option"); o.value = p.display_name; return o; }));
+      } catch (err) {
+        if (err.name !== "AbortError") options.replaceChildren();
+      }
+    }, 150);
+  }
+
   const form = document.getElementById("form");
+  [form.start, form.finish].forEach((input) => input.addEventListener("input", () => suggest(input.value)));
   form.addEventListener("submit", (e) => { e.preventDefault(); plan(form.start.value, form.finish.value); });
   const query = new URLSearchParams(location.search);
   if (query.get("start")) form.start.value = query.get("start");

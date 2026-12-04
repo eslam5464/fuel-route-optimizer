@@ -10,6 +10,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from routing.serializers import (
+    PlaceSearchRequestData,
+    PlaceSearchRequestSerializer,
+    PlaceSearchResponseData,
+    PlaceSearchResponseSerializer,
+    PlaceSuggestionData,
     RouteRequestData,
     RouteRequestSerializer,
     TripResponseSerializer,
@@ -17,6 +22,7 @@ from routing.serializers import (
 )
 from routing.services.geocoding import LocationNotFoundError
 from routing.services.optimizer import NoStationInRangeError
+from routing.services.place_search import search_places
 from routing.services.planner import plan_trip
 from routing.services.providers import GeocodingUnavailableError, RoutingError
 
@@ -87,6 +93,37 @@ class RouteView(APIView):
         # Include serialization in the reported total: it is part of the response time.
         body["meta"]["timings_ms"]["total"] = round((time.perf_counter() - started) * 1000, 2)
         return Response(TripResponseSerializer(body).data)
+
+
+class PlaceSearchView(APIView):
+    """Suggest US places for autocomplete, from the local Census table (no external call).
+
+    GET /api/v1/places/?q=chi
+    """
+
+    def get(self, request: Request) -> Response:
+        """Return up to 8 places whose name starts with `q`.
+
+        Args:
+            request: Request with a `q` query parameter.
+
+        Returns:
+            200 with {"results": [{"display_name", "lat", "lon"}]}, best first.
+
+        Raises:
+            ValidationError: If `q` is missing or too long. DRF turns it into a 400
+                response.
+        """
+        request_serializer = PlaceSearchRequestSerializer(data=request.query_params)
+        request_serializer.is_valid(raise_exception=True)
+        validated: PlaceSearchRequestData = request_serializer.validated_data
+        body = PlaceSearchResponseData(
+            results=[
+                PlaceSuggestionData(display_name=s.display_name, lat=s.lat, lon=s.lon)
+                for s in search_places(validated["q"])
+            ]
+        )
+        return Response(PlaceSearchResponseSerializer(body).data)
 
 
 class MapView(TemplateView):

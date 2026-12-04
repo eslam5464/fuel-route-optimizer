@@ -91,9 +91,16 @@ Errors return `{"error": "<code>", "detail": "<message>"}`:
 | 422 | `no_station_in_range` | A stretch of the route is longer than the tank range with no station in the corridor |
 | 502 | `routing_failed` | The routing provider failed or found no route |
 
-**Map page:** `GET /map/?start=...&finish=...` draws the route, start, finish and numbered stops with Leaflet and OpenStreetMap tiles. The page calls the same API; map tiles load in the browser and are not routing calls.
+**Place autocomplete:** `GET /api/v1/places/?q=chi` suggests up to 8 US places whose name starts with `q`, from the local Census table: **0 external calls**, about 9 ms. Add `, ST` or a state name to filter (`springfield, il`). Incorporated cities rank first, then CDPs, then county subdivisions, larger places first; the Census data has no population, so land area stands in for it. Each `display_name` is a `City, ST` that the route API resolves locally, so a picked suggestion costs no geocoding call either.
 
-**Postman:** import [postman/fuel-route-optimizer.postman_collection.json](postman/fuel-route-optimizer.postman_collection.json). It has three routes (one needs no stop), a POST with coordinates and two error cases, each with test assertions.
+```json
+{"results": [{"display_name": "Chicago, IL", "lat": 41.837045, "lon": -87.684939},
+             {"display_name": "Chino Valley, AZ", "lat": 34.73989, "lon": -112.40606}, "..."]}
+```
+
+**Map page:** `GET /map/?start=...&finish=...` draws the route, start, finish and numbered stops with Leaflet and OpenStreetMap tiles. The Start and Finish fields suggest places as you type, using the autocomplete endpoint. The page calls the same API; map tiles load in the browser and are not routing calls.
+
+**Postman:** import [postman/fuel-route-optimizer.postman_collection.json](postman/fuel-route-optimizer.postman_collection.json). It has three routes (one needs no stop), a POST with coordinates, two error cases and an autocomplete request, each with test assertions.
 
 ---
 
@@ -114,6 +121,7 @@ request ─▶ RouteView (validate) ─▶ planner.plan_trip
 | Contract | [routing/serializers.py](routing/serializers.py) | Request validation and the declared response shape. |
 | Orchestration | [routing/services/planner.py](routing/services/planner.py) | Order of phases, route cache, external-call count, timings. |
 | Geocoding | [routing/services/geocoding.py](routing/services/geocoding.py) | `lat,lon` / `City, ST` locally, else provider geocoder. |
+| Autocomplete | [routing/services/place_search.py](routing/services/place_search.py) | Ranked place suggestions from the local Census table. |
 | Providers | [routing/services/providers.py](routing/services/providers.py) | ORS and OSRM behind one interface, polyline decoding. |
 | Spatial search | [routing/services/station_index.py](routing/services/station_index.py) | In-memory KD-tree of stations, corridor search. |
 | Optimizer | [routing/services/optimizer.py](routing/services/optimizer.py) | Where and how much to buy. No Django imports. |
@@ -220,13 +228,13 @@ Server-side phases of the cold New York to Los Angeles request with ORS: geocodi
 ## Development
 
 ```bash
-uv run pytest                  # 271 tests, no network (provider mocked)
+uv run pytest                  # 299 tests, no network (provider mocked)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
 uv run python scripts/benchmark.py --base-url http://localhost:8000
 ```
 
-Tests cover the optimizer (hand-worked cases, plus 200 random routes checked against a brute-force search), the geometry helpers, the corridor search, city-name matching, the data loaders, geocoding and the call budget, the providers with HTTP mocked, the planner and its route cache, and the API end to end with the routing provider mocked.
+Tests cover the optimizer (hand-worked cases, plus 200 random routes checked against a brute-force search), the geometry helpers, the corridor search, city-name matching, the data loaders, geocoding and the call budget, place autocomplete, the providers with HTTP mocked, the planner and its route cache, and the API end to end with the routing provider mocked.
 
 `data/us_places.csv` was built from the Census downloads by [scripts/build_us_places.py](scripts/build_us_places.py).
 

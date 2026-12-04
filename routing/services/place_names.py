@@ -28,6 +28,8 @@ _SUFFIXES = (
     "ccd",
 )
 _SUFFIX_RE = re.compile(r"\s+(?:" + "|".join(_SUFFIXES) + r")$")
+# Same suffixes, matched on the original casing ("Abanda CDP"), for display names.
+_DISPLAY_SUFFIX_RE = re.compile(_SUFFIX_RE.pattern, re.IGNORECASE)
 _PARENS_RE = re.compile(r"\(.*?\)")
 # Common abbreviations at the start of a word: "St. Louis" -> "saint louis".
 _ABBREVIATIONS = (
@@ -78,6 +80,23 @@ def place_key(name: str) -> str:
         Lowercase key with no spaces or punctuation, for example "mccalla".
     """
     return _NON_ALNUM_RE.sub("", clean_name(name))
+
+
+def display_name(name: str) -> str:
+    """Return a Census place name as people write it.
+
+    Drops text in parentheses and one trailing Census suffix, and keeps the
+    original case and accents. Only one suffix is removed, so "Cañon City city"
+    keeps the "City" that is part of its name.
+
+    Args:
+        name: Census place name, for example "St. Louis city" or "Abanda CDP".
+
+    Returns:
+        The name for display, for example "St. Louis" or "Abanda".
+    """
+    text = _PARENS_RE.sub("", name).strip()
+    return _DISPLAY_SUFFIX_RE.sub("", text).strip()
 
 
 def alias_keys(name: str) -> list[str]:

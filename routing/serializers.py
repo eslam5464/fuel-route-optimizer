@@ -1,4 +1,4 @@
-"""Request validation and response shape for the route API.
+"""Request validation and response shapes for the route and place search APIs.
 
 Each serializer has a TypedDict with the same fields. The serializer validates and
 renders at runtime; the TypedDict lets mypy check the code that builds the data.
@@ -390,3 +390,77 @@ def _fuel_stop(number: int, stop: FuelStop, on_route: StationOnRoute) -> FuelSto
         gallons=round(stop.gallons, 2),
         cost=round(stop.cost, 2),
     )
+
+
+# --- Place autocomplete ------------------------------------------------------------
+
+
+class PlaceSearchRequestData(TypedDict):
+    """Validated input of a place search.
+
+    Attributes:
+        q: Typed text, for example "chi" or "springfield, il".
+    """
+
+    q: str
+
+
+class PlaceSearchRequestSerializer(serializers.Serializer[PlaceSearchRequestData]):
+    """Validate the typed text of a place search.
+
+    Attributes:
+        q: Typed text.
+    """
+
+    q = serializers.CharField(
+        max_length=100, help_text="Start of a US city name, optionally ', ST' to filter."
+    )
+
+
+class PlaceSuggestionData(TypedDict):
+    """One suggestion in the place search response.
+
+    Attributes:
+        display_name: "City, ST"; send it as start or finish to plan with no geocoding
+            call.
+        lat: Latitude in degrees.
+        lon: Longitude in degrees.
+    """
+
+    display_name: str
+    lat: float
+    lon: float
+
+
+class PlaceSuggestionSerializer(serializers.Serializer[PlaceSuggestionData]):
+    """Render one place suggestion.
+
+    Attributes:
+        display_name: "City, ST".
+        lat: Latitude in degrees.
+        lon: Longitude in degrees.
+    """
+
+    display_name = serializers.CharField()
+    lat = serializers.FloatField()
+    lon = serializers.FloatField()
+
+
+class PlaceSearchResponseData(TypedDict):
+    """Body of the place search response.
+
+    Attributes:
+        results: Suggestions, best first.
+    """
+
+    results: list[PlaceSuggestionData]
+
+
+class PlaceSearchResponseSerializer(serializers.Serializer[PlaceSearchResponseData]):
+    """Render the place search response.
+
+    Attributes:
+        results: Suggestions, best first.
+    """
+
+    results = PlaceSuggestionSerializer(many=True)

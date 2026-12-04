@@ -258,6 +258,45 @@
           ]
         }
       }
+    },
+    {
+      "name": "Autocomplete: chi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+              "const results = pm.response.json().results;",
+              "pm.test(\"at most 8 suggestions\", () => pm.expect(results.length).to.be.within(1, 8));",
+              "pm.test(\"Chicago, IL ranks first\", () => pm.expect(results[0].display_name).to.eql(\"Chicago, IL\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "description": "Place suggestions from the local Census table; makes no external call.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/places/?q=chi",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "places",
+            ""
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "chi"
+            }
+          ]
+        }
+      }
     }
   ]
 }

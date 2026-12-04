@@ -127,10 +127,23 @@ def _lookup_city_state(query: str) -> Place | None:
     if len(parts) != 2:
         return None
     city, state = parts
-    state_code = state.upper() if state.upper() in STATE_CODES else STATE_NAMES.get(state.lower())
-    if not state_code:
+    code = state_code(state)
+    if not code:
         return None
-    return Place.objects.filter(state=state_code, key=place_key(city)).first()
+    return Place.objects.filter(state=code, key=place_key(city)).first()
+
+
+def state_code(text: str) -> str | None:
+    """Turn a state written as a code or a full name into its USPS code.
+
+    Args:
+        text: For example "IL", "il" or "Illinois".
+
+    Returns:
+        The two-letter code, or None when the text is not a US state.
+    """
+    text = text.strip()
+    return text.upper() if text.upper() in STATE_CODES else STATE_NAMES.get(text.lower())
 
 
 def _require_in_us(point: LatLon, query: str) -> None:

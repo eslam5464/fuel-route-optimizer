@@ -120,6 +120,13 @@ def test_map_page_renders() -> None:
     assert b"leaflet" in response.content
 
 
+def test_map_inputs_use_place_autocomplete() -> None:
+    content = APIClient().get("/map/").content
+    assert content.count(b'list="place-options"') == 2
+    assert b'<datalist id="place-options">' in content
+    assert b"/api/v1/places/" in content
+
+
 def test_map_tiles_send_referer_to_openstreetmap() -> None:
     # Django sends Referrer-Policy: same-origin, so cross-origin tile requests would carry no
     # Referer, and OSM's tile policy then serves an "Access blocked" image instead of the map.
@@ -131,3 +138,23 @@ def test_home_redirects_to_map() -> None:
     response = APIClient().get("/")
     assert response.status_code == 302
     assert response["Location"] == "/map/"
+
+
+@pytest.mark.django_db
+def test_place_autocomplete_returns_local_suggestions() -> None:
+    Place.objects.create(
+        state="IL", key="chicago", name="Chicago city", kind="place", lat=41.8, lon=-87.6,
+        land_sqmi=227.0,
+    )  # fmt: skip
+    response = APIClient().get("/api/v1/places/", {"q": "chi"})
+    assert response.status_code == 200
+    assert response.json() == {
+        "results": [{"display_name": "Chicago, IL", "lat": 41.8, "lon": -87.6}]
+    }
+
+
+@pytest.mark.django_db
+def test_place_autocomplete_requires_q() -> None:
+    response = APIClient().get("/api/v1/places/")
+    assert response.status_code == 400
+    assert "q" in response.json()
