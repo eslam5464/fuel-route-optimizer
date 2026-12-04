@@ -132,7 +132,10 @@
   function suggest(text) {
     clearTimeout(suggestTimer);
     suggestRequest?.abort();
-    if (text.trim().length < 2) { options.replaceChildren(); return; }
+    // A value equal to a current suggestion means the user just picked it: close the
+    // list instead of fetching it again (it would only offer the same place back).
+    const picked = [...options.options].some((o) => o.value === text);
+    if (picked || text.trim().length < 2) { options.replaceChildren(); return; }
     suggestTimer = setTimeout(async () => {
       suggestRequest = new AbortController();
       try {
