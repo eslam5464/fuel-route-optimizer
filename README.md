@@ -1,5 +1,12 @@
 # Fuel Route Optimizer
 
+[![CI](https://github.com/eslam5464/fuel-route-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/eslam5464/fuel-route-optimizer/actions/workflows/ci.yml)
+[![Coverage](https://raw.githubusercontent.com/eslam5464/fuel-route-optimizer/python-coverage-comment-action-data/badge.svg)](https://github.com/eslam5464/fuel-route-optimizer/tree/python-coverage-comment-action-data)
+[![security: bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)](.python-version)
+[![Django 6.1](https://img.shields.io/badge/django-6.1-0C4B33.svg)](pyproject.toml)
+
 A Django REST API that takes a start and a finish in the USA and returns:
 
 - the driving route (GeoJSON) and a map page that draws it,
@@ -225,23 +232,28 @@ Server-side phases of the cold New York to Los Angeles request with ORS: geocodi
 
 ---
 
-## Development
+## Development and quality
 
 ```bash
-uv run pytest                  # 302 tests, no network (provider mocked), coverage report
-uv run pytest --cov-fail-under=90   # the CI gate: fails if total coverage drops below 90%
-uv run ruff check . && uv run ruff format --check .
-uv run mypy .
-uv run bandit -c pyproject.toml -r .   # security lint
-uv run pre-commit install        # once: ruff, mypy, bandit and file checks before each commit
+uv run pytest                          # 316 tests, no network, coverage report
+uv run pytest --cov-fail-under=90      # full run with the CI coverage gate
+uv run pre-commit run --all-files      # ruff, mypy, bandit and file checks
+uv run pre-commit install              # once: run those checks before each commit
 uv run python scripts/benchmark.py --base-url http://localhost:8000
 ```
 
-Tests cover the optimizer (hand-worked cases, plus 200 random routes checked against a brute-force search), the geometry helpers, the corridor search, city-name matching, the data loaders, geocoding and the call budget, place autocomplete, the providers with HTTP mocked, the planner and its route cache, and the API end to end with the routing provider mocked.
+**Tests and coverage.** 316 tests run offline in about 4 s with the routing provider mocked. They cover the optimizer (hand-worked cases, plus 200 random routes checked against a brute-force search), the geometry helpers, the corridor search, city-name matching, the data loaders and the Nominatim fallback, geocoding and the call budget, place autocomplete, the providers, the planner and its route cache, the startup warm-up, and the API end to end. Coverage is measured on every run over `routing/` and `config/` with branch coverage: **99%** today. The terminal lists only files with gaps, and `htmlcov/index.html` has the line-by-line report. Migrations and the unused `config/asgi.py` are excluded. The gate fails a full run below 90%; a single test file never fails on coverage.
 
-GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs ruff, mypy, bandit and the tests with the 90% coverage gate on every push to `main` and every pull request.
+**Security.** [bandit](https://github.com/PyCQA/bandit) scans the app, config and scripts (tests and migrations excluded) and reports no issues. Keys come only from the environment, the map builds its DOM with `textContent` only, and the Docker image runs as a non-root user.
 
-Coverage is measured on every run over `routing/` and `config/` (migrations excluded), with branch coverage: the terminal lists only files with gaps, and `htmlcov/index.html` has the line-by-line report.
+**Pre-commit.** Each commit runs file checks (whitespace, end of file, YAML/TOML/JSON, large files, merge markers), ruff lint and format, mypy and bandit, all with the versions pinned in `uv.lock`.
+
+**CI.** [GitHub Actions](.github/workflows/ci.yml) runs on every push to `main` and every pull request:
+
+| Job | What it runs |
+|---|---|
+| Lint, types, security | All pre-commit hooks on every file |
+| Tests + coverage | `pytest --cov-fail-under=90`, then updates the coverage badge (pushes to `main`) or comments coverage (pull requests) |
 
 `data/us_places.csv` was built from the Census downloads by [scripts/build_us_places.py](scripts/build_us_places.py).
 
