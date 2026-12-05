@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      # Installs Python 3.14 from .python-version and the exact locked dependencies.
+      - name: Install
+        run: uv sync --locked
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy .
+
+      - name: Bandit
+        run: uv run bandit -c pyproject.toml -r . -q
+
+      # No network and no API key needed: the routing provider is mocked.
+      - name: Tests with coverage gate
+        run: uv run pytest --cov-fail-under=90
