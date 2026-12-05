@@ -66,7 +66,7 @@ exclude_dirs = ["tests", ".venv", "routing/migrations", ".agents", ".claude"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
-# Every run prints coverage for files with gaps and writes htmlcov/. The 90% gate is
+# Every run prints coverage for every measured file and writes htmlcov/. The 90% gate is
 # applied by CI and the full-run command in the README (--cov-fail-under=90), not
 # here, so running a single test file does not fail on total coverage.
 addopts = """
@@ -74,7 +74,7 @@ addopts = """
     --strict-markers
     --tb=short
     --cov
-    --cov-report=term-missing:skip-covered
+    --cov-report=term-missing
     --cov-report=html
     --no-cov-on-fail
 """
@@ -87,6 +87,10 @@ relative_files = true
 branch = true
 # asgi.py is not used (gunicorn serves WSGI); it is kept for async servers.
 omit = ["routing/migrations/*", "config/asgi.py"]
+
+[tool.coverage.report]
+# Empty files (the package __init__.py files) have nothing to cover; leave them out of the table.
+skip_empty = true
 
 [tool.coverage.html]
 directory = "htmlcov"
