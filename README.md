@@ -4,19 +4,14 @@
 
 | Name                                          |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |---------------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
-| config/\_\_init\_\_.py                        |        0 |        0 |        0 |        0 |    100% |           |
 | config/settings.py                            |       38 |        0 |        0 |        0 |    100% |           |
 | config/urls.py                                |        2 |        0 |        0 |        0 |    100% |           |
 | config/wsgi.py                                |       16 |        0 |        0 |        0 |    100% |           |
-| routing/\_\_init\_\_.py                       |        0 |        0 |        0 |        0 |    100% |           |
 | routing/apps.py                               |        3 |        0 |        0 |        0 |    100% |           |
-| routing/management/\_\_init\_\_.py            |        0 |        0 |        0 |        0 |    100% |           |
-| routing/management/commands/\_\_init\_\_.py   |        0 |        0 |        0 |        0 |    100% |           |
 | routing/management/commands/load\_places.py   |       40 |        0 |        6 |        0 |    100% |           |
 | routing/management/commands/load\_stations.py |      123 |        2 |       28 |        2 |     97% |314-315, 332-\>exit |
 | routing/models.py                             |       34 |        0 |        0 |        0 |    100% |           |
 | routing/serializers.py                        |       95 |        0 |        2 |        0 |    100% |           |
-| routing/services/\_\_init\_\_.py              |        0 |        0 |        0 |        0 |    100% |           |
 | routing/services/geo.py                       |       54 |        0 |       10 |        0 |    100% |           |
 | routing/services/geocoding.py                 |       52 |        0 |       14 |        0 |    100% |           |
 | routing/services/optimizer.py                 |       54 |        0 |       12 |        0 |    100% |           |
@@ -28,6 +23,8 @@
 | routing/urls.py                               |        4 |        0 |        0 |        0 |    100% |           |
 | routing/views.py                              |       44 |        0 |        0 |        0 |    100% |           |
 | **TOTAL**                                     |  **831** |    **2** |  **112** |    **2** | **99%** |           |
+
+5 empty files skipped.
 
 
 ## Setup coverage badge
