@@ -1,8 +1,10 @@
 import json
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import pytest
+import requests
 from django.core.management import CommandError, call_command
 
 from routing.management.commands.load_stations import StationRow, keep_lowest_price
@@ -53,3 +55,45 @@ def test_load_geocodes_from_places_then_cache_and_reports(tmp_path: Path) -> Non
 def test_load_requires_places(tmp_path: Path) -> None:
     with pytest.raises(CommandError, match="load_places"):
         call_command("load_stations", csv=tmp_path / "unused.csv")
+
+
+@pytest.mark.django_db
+def test_fallback_nominatim_caches_hits_and_misses_but_not_network_errors(
+    tmp_path: Path,
+) -> None:
+    Place.objects.create(
+        state="TX", key="austin", name="Austin city", kind="place", lat=30, lon=-97
+    )
+    csv_path = tmp_path / "fuel.csv"
+    csv_path.write_text(
+        HEADER
+        + "1,FOUND STOP,I-1,Foundville,TX,1,3.00\n"
+        + "2,UNKNOWN STOP,I-1,Nowhere,TX,1,3.00\n"
+        + "3,OFFLINE STOP,I-1,Flaky,TX,1,3.00\n",
+        encoding="utf-8",
+    )
+    cache_path = tmp_path / "cache.json"
+    answers = {
+        "Foundville": Mock(
+            status_code=200, json=Mock(return_value=[{"lat": "31.5", "lon": "-96.5"}])
+        ),
+        "Nowhere": Mock(status_code=200, json=Mock(return_value=[])),
+    }
+
+    def fake_get(url: str, params: dict[str, str], timeout: int) -> Mock:
+        if params["city"] == "Flaky":
+            raise requests.ConnectionError("offline")
+        return answers[params["city"]]
+
+    with (
+        patch("routing.management.commands.load_stations.requests.Session") as session_cls,
+        patch("routing.management.commands.load_stations.time.sleep"),
+    ):
+        session_cls.return_value.get.side_effect = fake_get
+        call_command("load_stations", csv=csv_path, cache=cache_path, fallback_nominatim=True)
+
+    cache = json.loads(cache_path.read_text(encoding="utf-8"))
+    # A match and a real "no match" are cached; the network error is retried next run.
+    assert cache == {"TX|foundville": [31.5, -96.5], "TX|nowhere": None}
+    assert set(FuelStation.objects.values_list("opis_id", flat=True)) == {1}
+    assert FuelStation.objects.get(opis_id=1).geocode_source == "nominatim"

@@ -116,3 +116,19 @@ def test_provider_chosen_by_api_key(settings: Any, key: str, expected: str) -> N
         assert get_provider().name == expected
     finally:
         get_provider.cache_clear()
+
+
+def test_success_with_non_json_body_is_routing_error() -> None:
+    provider = ors(ValueError("not json"))
+    with pytest.raises(RoutingError, match="invalid response"):
+        provider.route(START, FINISH)
+
+
+def test_ors_route_with_malformed_body_is_routing_error() -> None:
+    with pytest.raises(RoutingError, match="no route"):
+        ors({"routes": []}).route(START, FINISH)
+
+
+def test_ors_geocode_with_malformed_feature_is_routing_error() -> None:
+    with pytest.raises(RoutingError, match="invalid response"):
+        ors({"features": [{"geometry": {}}]}).geocode("somewhere")

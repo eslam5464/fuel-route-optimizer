@@ -65,3 +65,16 @@ def test_simplify_keeps_point_just_outside_tolerance() -> None:
     lat, lon = arr(0, 0.01, 0), arr(0, 0.5, 1)
     assert simplify_polyline(lat, lon, tolerance_miles=0.5).tolist() == [0, 1, 2]
     assert simplify_polyline(lat, lon, tolerance_miles=1.0).tolist() == [0, 2]
+
+
+def test_simplify_keeps_lines_of_one_or_two_points() -> None:
+    assert simplify_polyline(arr(0), arr(0), tolerance_miles=1.0).tolist() == [0]
+    assert simplify_polyline(arr(0, 1), arr(0, 1), tolerance_miles=1.0).tolist() == [0, 1]
+
+
+def test_simplify_loop_that_returns_to_its_start() -> None:
+    # First and last points coincide, so there is no great circle through them; the
+    # point 0.69 mi away is measured from the start instead.
+    lat, lon = arr(0, 0.01, 0), arr(0, 0, 0)
+    assert simplify_polyline(lat, lon, tolerance_miles=0.5).tolist() == [0, 1, 2]
+    assert simplify_polyline(lat, lon, tolerance_miles=1.0).tolist() == [0, 2]

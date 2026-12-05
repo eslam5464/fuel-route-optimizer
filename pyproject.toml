@@ -82,7 +82,8 @@ addopts = """
 [tool.coverage.run]
 source = ["routing", "config"]
 branch = true
-omit = ["routing/migrations/*"]
+# asgi.py is not used (gunicorn serves WSGI); it is kept for async servers.
+omit = ["routing/migrations/*", "config/asgi.py"]
 
 [tool.coverage.html]
 directory = "htmlcov"

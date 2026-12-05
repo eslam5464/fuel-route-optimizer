@@ -74,3 +74,10 @@ def test_country_suffix_needs_separator() -> None:
 
 def test_display_name_for_coordinates(provider: Mock) -> None:
     assert resolve_location("41.88,-87.63", provider).display_name == "41.88000,-87.63000"
+
+
+def test_unknown_state_is_not_looked_up_locally(provider: Mock) -> None:
+    provider.geocode.return_value = None
+    with pytest.raises(LocationNotFoundError):
+        resolve_location("Chicago, ZZ", provider)
+    provider.geocode.assert_called_once_with("Chicago, ZZ")

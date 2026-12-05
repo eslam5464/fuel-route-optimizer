@@ -145,3 +145,9 @@ def test_greedy_matches_brute_force_on_random_routes(seed: int) -> None:
         assert expected == float("inf")
         return
     assert result.total_cost == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("start_fuel", [-1.0, FULL + 1])
+def test_starting_fuel_outside_the_tank_is_rejected(start_fuel: float) -> None:
+    with pytest.raises(ValueError, match="start_fuel_gallons"):
+        plan([], 100, start_fuel_gallons=start_fuel)

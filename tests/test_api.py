@@ -164,3 +164,10 @@ def test_place_autocomplete_requires_q() -> None:
     response = APIClient().get("/api/v1/places/")
     assert response.status_code == 400
     assert "q" in response.json()
+
+
+@pytest.mark.django_db
+def test_same_start_and_finish_is_rejected() -> None:
+    response = APIClient().get(URL, {"start": "Chicago, IL", "finish": " chicago, il "})
+    assert response.status_code == 400
+    assert "different places" in str(response.json())
