@@ -19,12 +19,19 @@ repos:
       - id: ruff-check
       - id: ruff-format
 
-  # mypy runs through uv so it sees django-stubs and the project's own packages.
+  # mypy and bandit run through uv: mypy needs django-stubs and the project's own
+  # packages, and both use the versions pinned in uv.lock.
   - repo: local
     hooks:
       - id: mypy
         name: mypy
         entry: uv run mypy .
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: bandit
+        name: bandit
+        entry: uv run bandit -c pyproject.toml -r . -q
         language: system
         types: [python]
         pass_filenames: false
