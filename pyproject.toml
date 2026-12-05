@@ -81,6 +81,9 @@ addopts = """
 
 [tool.coverage.run]
 source = ["routing", "config"]
+# The CI coverage action reads .coverage from its own container, where absolute
+# paths differ; relative paths resolve in both.
+relative_files = true
 branch = true
 # asgi.py is not used (gunicorn serves WSGI); it is kept for async servers.
 omit = ["routing/migrations/*", "config/asgi.py"]
