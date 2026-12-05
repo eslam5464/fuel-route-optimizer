@@ -228,13 +228,16 @@ Server-side phases of the cold New York to Los Angeles request with ORS: geocodi
 ## Development
 
 ```bash
-uv run pytest                  # 299 tests, no network (provider mocked)
+uv run pytest                  # 302 tests, no network (provider mocked), coverage report
+uv run pytest --cov-fail-under=90   # the CI gate: fails if total coverage drops below 90%
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
 uv run python scripts/benchmark.py --base-url http://localhost:8000
 ```
 
 Tests cover the optimizer (hand-worked cases, plus 200 random routes checked against a brute-force search), the geometry helpers, the corridor search, city-name matching, the data loaders, geocoding and the call budget, place autocomplete, the providers with HTTP mocked, the planner and its route cache, and the API end to end with the routing provider mocked.
+
+Coverage is measured on every run over `routing/` and `config/` (migrations excluded), with branch coverage: the terminal lists only files with gaps, and `htmlcov/index.html` has the line-by-line report.
 
 `data/us_places.csv` was built from the Census downloads by [scripts/build_us_places.py](scripts/build_us_places.py).
 

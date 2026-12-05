@@ -7,3 +7,5 @@
 .mypy_cache
 .ruff_cache
 db.sqlite3
+.coverage
+htmlcov

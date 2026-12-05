@@ -42,7 +42,8 @@ uv run python manage.py migrate
 uv run python manage.py load_places      # US Census Gazetteer into the Place table
 uv run python manage.py load_stations    # fuel CSV, geocoded offline from Place
 uv run python manage.py runserver
-uv run pytest
+uv run pytest                            # prints coverage, writes htmlcov/
+uv run pytest --cov-fail-under=90        # full run with the CI coverage gate
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
 ```

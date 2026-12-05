@@ -19,6 +19,7 @@ dev = [
     "djangorestframework-stubs>=3.18.2",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
     "ruff>=0.17.6",
     "types-requests>=2.33.0.20261030",
@@ -59,4 +60,23 @@ django_settings_module = "config.settings"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]
-addopts = "-q"
+# Every run prints coverage for files with gaps and writes htmlcov/. The 90% gate is
+# applied by CI and the full-run command in the README (--cov-fail-under=90), not
+# here, so running a single test file does not fail on total coverage.
+addopts = """
+    -q
+    --strict-markers
+    --tb=short
+    --cov
+    --cov-report=term-missing:skip-covered
+    --cov-report=html
+    --no-cov-on-fail
+"""
+
+[tool.coverage.run]
+source = ["routing", "config"]
+branch = true
+omit = ["routing/migrations/*"]
+
+[tool.coverage.html]
+directory = "htmlcov"
