@@ -233,6 +233,7 @@ uv run pytest --cov-fail-under=90   # the CI gate: fails if total coverage drops
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
 uv run bandit -c pyproject.toml -r .   # security lint
+uv run pre-commit install        # once: ruff, mypy and file checks before each commit
 uv run python scripts/benchmark.py --base-url http://localhost:8000
 ```
 

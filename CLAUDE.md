@@ -47,6 +47,7 @@ uv run pytest --cov-fail-under=90        # full run with the CI coverage gate
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
 uv run bandit -c pyproject.toml -r .
+uv run pre-commit run --all-files       # same checks as the git hook
 ```
 
 ## Engineering conventions
