@@ -232,6 +232,7 @@ uv run pytest                  # 302 tests, no network (provider mocked), covera
 uv run pytest --cov-fail-under=90   # the CI gate: fails if total coverage drops below 90%
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
+uv run bandit -c pyproject.toml -r .   # security lint
 uv run python scripts/benchmark.py --base-url http://localhost:8000
 ```
 

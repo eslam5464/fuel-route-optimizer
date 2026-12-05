@@ -46,6 +46,7 @@ uv run pytest                            # prints coverage, writes htmlcov/
 uv run pytest --cov-fail-under=90        # full run with the CI coverage gate
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
+uv run bandit -c pyproject.toml -r .
 ```
 
 ## Engineering conventions
